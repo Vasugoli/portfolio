@@ -1,16 +1,52 @@
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/src/assets/vasu-portrait.svg" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <title>Vasu Goli · Portfolio</title>
+    <title>VASU.GOLI — Software Engineer</title>
+    <meta
+      name="description"
+      content="Portfolio of Vasu Goli, a Software Engineer building full-stack web applications, APIs, and thoughtful interfaces."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="VASU.GOLI — Software Engineer" />
+    <meta
+      property="og:description"
+      content="Full-stack software engineer in India. From APIs to interfaces, sometimes I make them move."
+    />
+    <meta property="og:url" content="https://vasugoli.github.io/portfolio/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="VASU.GOLI — Software Engineer" />
+    <meta
+      name="twitter:description"
+      content="Full-stack software engineer in India. From APIs to interfaces, sometimes I make them move."
+    />
+    <meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia &&
+                  window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
   </head>
-  <body class="bg-slate-950">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

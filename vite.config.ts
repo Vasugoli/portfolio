@@ -3,12 +3,10 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  base:"/portfolio",
-  server: {
-    host: true,
-    hmr:{
-        clientPort:443,
-        host:'tiny-stat-pill-during.trycloudflare.com'
-    }
-  }
+  base: '/portfolio/',
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: ['./src/test/setup.ts'],
+  },
 })

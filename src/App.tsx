@@ -1,49 +1,129 @@
-import React, { useRef } from "react";
-import Navbar from "./components/Navbar";
-import HeroSvgPortrait from "./sections/Hero/HeroSvgPortrait";
-import LifeLine from "./components/LifeLine";
-import AboutSection from "./sections/About/AboutSection";
-import SkillsSection from "./sections/Skills/SkillsSection";
-import ProjectsSection from "./sections/Projects/ProjectsSection";
-import ContactSection from "./sections/Contact/ContactSection";
-import Footer from "./components/Footer";
-import { useSectionObserver } from "./hooks/useSectionObserver";
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import ContactSection from './components/ContactSection';
+import CurrentlySection from './components/CurrentlySection';
+import EducationSection from './components/EducationSection';
+import FooterSection from './components/FooterSection';
+import HeaderSection from './components/HeaderSection';
+import IntroOverlay from './components/IntroOverlay';
+import ProfileSection from './components/ProfileSection';
+import ProjectsSection from './components/ProjectsSection';
+import TechStackSection from './components/TechStackSection';
+import portfolioData from './data/portfolio';
+import introSession from './utils/introSession';
+import prefersReducedMotion from './utils/prefersReducedMotion';
+import runPageReveal from './utils/runPageReveal';
+import themeUtils, { type Theme } from './utils/theme';
+
+function shouldPlayIntroOnMount(): boolean {
+  if (prefersReducedMotion()) {
+    return false;
+  }
+  return !introSession.hasSeenIntro();
+}
 
 const App: React.FC = () => {
-	const navLogoRef = useRef<HTMLSpanElement | null>(null);
-	const navLinksRef = useRef<HTMLDivElement | null>(null);
-	const navShellRef = useRef<HTMLElement | null>(null);
+  const [theme, setTheme] = useState<Theme>(() => themeUtils.resolveInitialTheme());
+  const [showIntro, setShowIntro] = useState<boolean>(() => shouldPlayIntroOnMount());
+  const [introKey, setIntroKey] = useState(0);
+  const [activeTech, setActiveTech] = useState<string | null>(null);
 
-	// enable snap-like behavior between sections
-	useSectionObserver(true);
+  const documentRef = useRef<HTMLDivElement | null>(null);
+  const headerNameRef = useRef<HTMLHeadingElement | null>(null);
+  const revealCleanupRef = useRef<(() => void) | null>(null);
 
-	return (
-		<div className='min-h-screen bg-radial-space text-slate-50'>
-			<Navbar
-				logoRef={navLogoRef}
-				linksRef={navLinksRef}
-				shellRef={navShellRef}
-			/>
-			<main className='relative'>
-				<LifeLine />
+  useEffect(() => {
+    themeUtils.persistTheme(theme);
+  }, [theme]);
 
-				{/* Make sure the top container of HeroSvgPortrait has id="hero-section" */}
-				<HeroSvgPortrait
-					navLogoRef={navLogoRef}
-					navLinksRef={navLinksRef}
-					navShellRef={navShellRef}
-				/>
+  useEffect(() => {
+    return () => {
+      if (revealCleanupRef.current) {
+        revealCleanupRef.current();
+      }
+    };
+  }, []);
 
-				<div className='relative mx-auto max-w-6xl px-4 md:px-6 space-y-28 md:space-y-32'>
-					<AboutSection />
-					<SkillsSection />
-					<ProjectsSection />
-					<ContactSection />
-				</div>
-			</main>
-      <Footer />
-		</div>
-	);
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const handleRevealStart = useCallback(() => {
+    if (revealCleanupRef.current) {
+      revealCleanupRef.current();
+    }
+    revealCleanupRef.current = runPageReveal(documentRef.current);
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    introSession.markIntroSeen();
+    setShowIntro(false);
+  }, []);
+
+  const handleReplayIntro = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (prefersReducedMotion()) {
+      handleRevealStart();
+      return;
+    }
+    setIntroKey((prev) => prev + 1);
+    setShowIntro(true);
+  }, [handleRevealStart]);
+
+  return (
+    <div className="page-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+
+      <div ref={documentRef} className="document">
+        <HeaderSection
+          data={portfolioData}
+          theme={theme}
+          nameRef={headerNameRef}
+          hideNameDuringIntro={showIntro}
+          onToggleTheme={handleToggleTheme}
+        />
+
+        <main id="main-content">
+          <ProfileSection rows={portfolioData.profileRows} />
+          <ProjectsSection
+            projects={portfolioData.projects}
+            repositoriesUrl={portfolioData.repositoriesUrl}
+            activeTech={activeTech}
+          />
+          <TechStackSection
+            categories={portfolioData.techStack}
+            activeTech={activeTech}
+            onTechChange={setActiveTech}
+          />
+          <EducationSection items={portfolioData.education} />
+          <CurrentlySection rows={portfolioData.currently} />
+          <ContactSection
+            email={portfolioData.email}
+            resumePath={portfolioData.resumePath}
+            socialLinks={portfolioData.socialLinks}
+          />
+        </main>
+
+        <FooterSection
+          copyrightName={portfolioData.copyrightName}
+          socialLinks={portfolioData.socialLinks}
+          resumePath={portfolioData.resumePath}
+          onReplayIntro={handleReplayIntro}
+        />
+      </div>
+
+      {showIntro && (
+        <IntroOverlay
+          key={introKey}
+          name={portfolioData.name}
+          targetNameRef={headerNameRef}
+          onRevealStart={handleRevealStart}
+          onComplete={handleIntroComplete}
+        />
+      )}
+    </div>
+  );
 };
 
 export default App;

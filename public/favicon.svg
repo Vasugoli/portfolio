@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#111110"/>
+  <text x="50%" y="56%" text-anchor="middle" dominant-baseline="middle"
+    font-family="monospace" font-style="italic" font-weight="700" font-size="28" fill="#EAEAE6">
+    VG
+  </text>
+</svg>
